@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PointPilot</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#eef1f8;--card:#fff;--c2:#f4f6fb;--tx:#10151f;--mu:#69728a;--bd:#e2e7f1;--ac:#3b82f6;--ac2:#7c5cff;--ok:#16a870;--wa:#e8930c}
+:root[data-theme="dark"]{--bg:#0a0e17;--card:#131a27;--c2:#192233;--tx:#edf1f9;--mu:#8f9ab2;--bd:#222c40}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:auto;padding:16px 16px 100px}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:20px 0 10px}
+.bal{border-radius:22px;padding:20px;color:#fff;background:linear-gradient(135deg,#2563eb,#6d4aff 70%)}
+.amt{font-size:36px;font-weight:800;margin:2px 0}.amt i{font-style:normal;font-size:16px;opacity:.8}
+.prog{margin-top:14px}.prog div{height:7px;border-radius:7px;background:rgba(255,255,255,.25);overflow:hidden}.prog i{display:block;height:100%;background:#fff;width:0}
+.prog p{margin:6px 0 0;font-size:12.5px;opacity:.9;display:flex;justify-content:space-between}
+.li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px}
+.m{flex:1;min-width:0}.li b{display:block;font-size:14.5px}.li span{font-size:12.5px;color:var(--mu)}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font:inherit;font-weight:600;font-size:14px}
+.btn:disabled{background:var(--c2);color:var(--mu)}.btn.w{width:100%;padding:14px}.btn.g{background:var(--c2);color:var(--tx)}
+.pts{font-size:12.5px;font-weight:700;color:var(--ok)}
+.tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:10px;background:#e8930c22;color:var(--wa)}.tag.ok{background:#16a87022;color:var(--ok)}
+.rk{width:38px;height:38px;border-radius:12px;background:var(--c2);display:grid;place-items:center;font-weight:800;color:var(--mu)}
+input{width:100%;font:inherit;padding:13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-top:8px}
+.mt{display:flex;gap:8px;margin:8px 0}.mt button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600}.mt button.on{border-color:var(--ac);background:var(--c2)}
+.note{font-size:12.5px;color:var(--mu);margin:10px 2px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav div{display:flex;max-width:480px;margin:auto}nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}nav button.on{color:var(--ac)}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;padding:24px;overflow:auto}#ov.on{display:block}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0b0f18;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:90%;text-align:center}#toast.on{opacity:1}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+<div id="ov"></div>
+
+<section class="tab on" id="t-home">
+  <div class="bal"><small>Total balance</small><div class="amt"><span id="pts">0</span> <i>pts</i></div><small>≈ $<span id="usd">0.00</span> · 1 pt = $0.0001</small>
+    <div class="prog"><div><i id="pb"></i></div><p><span id="pl"></span><span id="pn"></span></p></div></div>
+  <h2>Daily bonus</h2>
+  <div class="li"><div class="m"><b>Daily reward</b><span id="dsub"></span></div><button class="btn" id="dbtn" onclick="daily()">Claim</button></div>
+  <h2>Invite friends</h2>
+  <div class="li" style="display:block"><b id="fr">0 active friends</b><span>Earn points when a friend becomes active. Higher levels unlock more daily ads and bonuses.</span>
+    <input id="link" readonly><div class="mt"><button onclick="copyL()">Copy link</button><button onclick="shareL()">Share</button></div></div>
+  <div id="lvl"></div>
+</section>
+
+<section class="tab" id="t-earn">
+  <h2>Rewarded ads</h2><div id="adbox"></div>
+  <h2>Tasks</h2><div id="tasks"></div>
+  <p class="note">Each task is checked by our server. Rewards are released after a review period, and cancelled if you undo the task.</p>
+</section>
+
+<section class="tab" id="t-ranks">
+  <h2>Recent payouts</h2><div id="po"></div>
+  <h2>Top earners</h2><div id="lb"></div>
+  <p class="note">Only real data is shown. Names are masked for privacy.</p>
+</section>
+
+<section class="tab" id="t-wallet">
+  <div class="li"><div class="m"><span>Available to withdraw</span><b id="wb" style="font-size:22px"></b></div><span id="wu"></span></div>
+  <h2>Payout method</h2>
+  <div class="mt" id="meth"></div>
+  <input id="acct" placeholder="UPI ID">
+  <input id="amt" type="number" inputmode="numeric" placeholder="Amount in points">
+  <button class="btn w" style="margin-top:12px" onclick="wd()">Request withdrawal</button>
+  <p class="note" id="wnote"></p>
+  <h2>History</h2><div id="hist"></div>
+</section>
+
+<p class="note" style="text-align:center">PointPilot is an independent app and is not affiliated with or endorsed by Telegram. Earnings are not guaranteed and depend on available tasks and ads.<br><a href="#" onclick="legal('terms');return false">Terms</a> · <a href="#" onclick="legal('privacy');return false">Privacy</a> · <a id="sup" href="#">Support</a></p>
+
+<nav><div id="nav"></div></nav>
+<div id="toast"></div>
+
+<script>
+// ===== SETTINGS =====
+var CFG={
+  API:"https://gmlaahpauwsveqhijdjv.supabase.co/functions/v1/api",
+  BOT:"PointPilotHub_bot",
+  SUPPORT:"devakaganhotery33@gmail.com",
+  ADS:false,                     // set true only after Monetag is connected
+  RATE:10000                     // points per $1
+};
+var tg=window.Telegram&&Telegram.WebApp,S={me:null},method="UPI",MIN=10000;
+var LV=[["Bronze",0,10,0,50],["Silver",3,15,10,60],["Gold",10,20,20,75],["Platinum",25,30,30,100]];
+var METH={UPI:"UPI ID",TON:"TON wallet address",Bank:"Account number + IFSC"};
+function $(i){return document.getElementById(i)}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
+function fmt(n){return Number(n||0).toLocaleString()}
+function toast(m){var t=$("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},2400)}
+function today(){return new Date(Date.now()+19800000).toISOString().slice(0,10)}
+async function call(action,x){
+  try{var r=await fetch(CFG.API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:tg.initData,action:action},x||{}))});return await r.json()}
+  catch(e){return{error:"Network problem. Please try again."}}}
+function legal(h){var u=location.origin+location.pathname.replace(/[^\/]*$/,"")+"legal.html#"+h;if(tg&&tg.openLink)tg.openLink(u);else window.open(u)}
+function ov(html){$("ov").innerHTML=html;$("ov").className="on"}
+
+// ===== consent (18+, terms, privacy) =====
+function consent(){
+  var ok=false;try{ok=localStorage.getItem("pp_ok")==="1"}catch(e){}
+  if(ok)return true;
+  ov('<h1 style="margin-top:30px">Welcome to PointPilot</h1><p>Earn points by completing tasks and claiming daily rewards. Points can be withdrawn once you reach the minimum.</p><p class="note">Rewards are not guaranteed and may change. Fake accounts, bots or cheating lead to a permanent ban and loss of points.</p>'+
+  '<label style="display:flex;gap:10px;align-items:flex-start;margin:18px 0"><input type="checkbox" id="ck" style="width:22px;margin:2px 0 0" onchange="$(\'go\').disabled=!this.checked"><span>I am 18 or older, and I agree to the <a href="#" onclick="legal(\'terms\');return false">Terms</a> and <a href="#" onclick="legal(\'privacy\');return false">Privacy Policy</a>.</span></label>'+
+  '<button class="btn w" id="go" disabled onclick="accept()">Continue</button>');
+  return false}
+function accept(){try{localStorage.setItem("pp_ok","1")}catch(e){}$("ov").className="";start()}
+
+// ===== screens =====
+var TABS=[["home","Home","M3 11l9-8 9 8M5 10v10h14V10"],["earn","Earn","M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M9.500 10c0-1 1-1.700 2.500-1.700s2.500.7 2.500 1.700-1 1.500-2.500 1.800-2.500.8-2.500 1.800 1 1.700 2.500 1.700 2.500-.7 2.500-1.700"],["ranks","Ranks","M8 4h8v5a4 4 0 01-8 0zM8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8"],["wallet","Wallet","M3 7a2 2 0 012-2h13v4M3 7v10a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"]];
+$("nav").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]==="home"?"on":"")+'"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+'</button>'}).join("");
+function go(t){document.querySelectorAll(".tab").forEach(function(e){e.className="tab"});$("t-"+t).className="tab on";document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.t===t?"on":""});window.scrollTo(0,0);
+  if(t==="earn")loadTasks();if(t==="ranks")loadRanks();if(t==="wallet")loadHist()}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
+
+function lv(){var f=S.me.friends_active,i=0;LV.forEach(function(l,k){if(f>=l[1])i=k});return i}
+function draw(){
+  var m=S.me,i=lv(),L=LV[i],n=LV[i+1],uid=tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:"";
+  $("pts").textContent=fmt(m.points);$("usd").textContent=(m.points/CFG.RATE).toFixed(2);
+  $("pb").style.width=(n?Math.min(100,(m.friends_active-L[1])/(n[1]-L[1])*100):100)+"%";
+  $("pl").textContent=L[0]+" · "+m.friends_active+" friends";$("pn").textContent=n?(n[1]-m.friends_active)+" more to "+n[0]:"Top level";
+  var cl=m.last_daily===today();$("dbtn").disabled=cl;$("dbtn").textContent=cl?"Claimed":"Claim";$("dsub").textContent="Streak: day "+(m.streak||0)+" of 7";
+  $("fr").textContent=m.friends_active+" active friends";$("link").value="https://t.me/"+CFG.BOT+"?startapp=ref"+uid;
+  $("lvl").innerHTML=LV.map(function(l,k){return '<div class="li"'+(k===i?' style="border-color:var(--ac)"':'')+'><div class="rk">'+(k+1)+'</div><div class="m"><b>'+l[0]+(k===i?' (you)':'')+'</b><span>'+(l[1]?l[1]+' friends':'Start')+' · '+l[2]+' ads/day · +'+l[3]+'% ad reward · '+l[4]+' pts per friend</span></div></div>'}).join("");
+  $("wb").textContent=fmt(m.points)+" pts";$("wu").textContent="≈ $"+(m.points/CFG.RATE).toFixed(2);MIN=m.min_withdraw||MIN;
+  $("wnote").textContent="Minimum withdrawal "+fmt(MIN)+" pts ($"+(MIN/CFG.RATE).toFixed(2)+"). New accounts can withdraw after 24 hours. Requests are reviewed by a person and usually paid within 24–72 hours.";
+  $("adbox").innerHTML=CFG.ADS?'<div class="li"><div class="m"><b>Watch a short ad</b><span>'+m.ads_today+' of '+m.ad_cap+' today</span></div><span class="pts">+'+m.ad_reward+'</span><button class="btn" '+(m.ads_today>=m.ad_cap?'disabled':'')+' onclick="ad()">Watch</button></div>':'<div class="li"><div class="m"><b>Rewarded ads</b><span>Coming soon</span></div></div>';
+  $("meth").innerHTML=Object.keys(METH).map(function(k){return '<button class="'+(k===method?'on':'')+'" onclick="setM(\''+k+'\')">'+k+'</button>'}).join("");$("acct").placeholder=METH[method]}
+function setM(k){method=k;draw()}
+async function load(){var r=await call("profile");if(r.error){ov('<h2 style="margin-top:40px">Something went wrong</h2><p>'+esc(r.error)+'</p><button class="btn w" onclick="location.reload()">Try again</button>');return}S.me=r.me;draw()}
+async function daily(){var r=await call("daily");if(r.error){toast(r.error);return}toast("+"+r.reward+" pts");load()}
+function copyL(){try{navigator.clipboard.writeText($("link").value).then(function(){toast("Link copied")},function(){toast("Press and hold the link to copy")})}catch(e){toast("Press and hold the link to copy")}}
+function shareL(){var u="https://t.me/share/url?url="+encodeURIComponent($("link").value)+"&text="+encodeURIComponent("Join me on PointPilot");tg.openTelegramLink(u)}
+
+// ===== ads (works only after you connect Monetag and set ADS:true) =====
+function showAd(sec){
+  return new Promise(function(res){setTimeout(res,sec*1000)})}
+async function ad(){var a=await call("ad_start");if(a.error){toast(a.error);return}toast("Ad loading…");await showAd(a.seconds);
+  var r=await call("ad_claim",{event:a.event});if(r.error){toast(r.error);return}toast("+"+r.reward+" pts");load()}
+
+// ===== tasks =====
+async function loadTasks(){var r=await call("tasks");if(r.error){toast(r.error);return}var p={};(r.progress||[]).forEach(function(x){p[x.task_id]=x});
+  $("tasks").innerHTML=(r.tasks&&r.tasks.length)?r.tasks.map(function(t){var s=(p[t.id]||{}).status,b;
+    if(s==="done")b='<span class="tag ok">Done</span>';
+    else if(s==="pending")b='<span class="tag">Pending</span>';
+    else if(s==="locked"||s==="failed")b='<span class="tag">Closed</span>';
+    else if(s==="started")b='<button class="btn" onclick="tVer('+t.id+')">Verify</button>';
+    else b='<button class="btn" onclick="tStart('+t.id+',\''+esc(t.url||"")+'\')">Start</button>';
+    return '<div class="li"><div class="m"><b>'+esc(t.title)+'</b><span>'+(s==="pending"?'Verified. Reward after review':s==="started"?'Finish the task, then tap Verify':'Checked by our server')+'</span></div><span class="pts">+'+t.reward+'</span>'+b+'</div>'}).join(""):'<div class="li"><div class="m"><b>No tasks right now</b><span>Check back soon</span></div></div>'}
+async function tStart(id,url){if(url){if(url.indexOf("t.me")>-1)tg.openTelegramLink(url);else tg.openLink(url)}var r=await call("task_start",{task:id});if(r.error)toast(r.error);loadTasks()}
+async function tVer(id){toast("Checking…");var r=await call("task_verify",{task:id});toast(r.error||"Verified. Points arrive after review.");loadTasks()}
+
+// ===== ranks, wallet =====
+async function loadRanks(){var a=await call("payouts"),b=await call("leaderboard");
+  $("po").innerHTML=(a.items&&a.items.length)?a.items.map(function(w){return '<div class="li"><div class="m"><b>'+esc(w.name)+' received $'+(w.points/CFG.RATE).toFixed(2)+'</b><span>'+esc(w.method)+' · '+new Date(w.at).toLocaleDateString()+'</span></div><span class="tag ok">Paid</span></div>'}).join(""):'<div class="li"><div class="m"><b>No payouts yet</b><span>Paid withdrawals will appear here</span></div></div>';
+  $("lb").innerHTML=(b.items&&b.items.length)?b.items.map(function(u,i){return '<div class="li"><div class="rk">'+(i+1)+'</div><div class="m"><b>'+esc(u.name)+'</b><span>'+fmt(u.points)+' pts earned</span></div></div>'}).join(""):'<div class="li"><div class="m"><b>No rankings yet</b><span>Be the first</span></div></div>'}
+async function loadHist(){var r=await call("my_withdrawals");$("hist").innerHTML=(r.items&&r.items.length)?r.items.map(function(h){return '<div class="li"><div class="m"><b>'+fmt(h.points)+' pts · '+esc(h.method)+'</b><span>'+new Date(h.created_at).toLocaleDateString()+'</span></div><span class="tag'+(h.status==="paid"?' ok':'')+'">'+esc(h.status)+'</span></div>'}).join(""):'<p class="note">No withdrawals yet.</p>'}
+async function wd(){var p=parseInt($("amt").value,10),a=$("acct").value.trim();
+  if(!a){toast("Enter your payout details");return}if(!p||p<MIN){toast("Minimum is "+fmt(MIN)+" pts");return}
+  var r=await call("withdraw",{points:p,method:method,account:a});if(r.error){toast(r.error);return}$("amt").value="";toast("Request sent for review");load();loadHist()}
+
+function start(){load()}
+(function(){
+  $("sup").href="mailto:"+CFG.SUPPORT;
+  if(!tg||!tg.initData){ov('<h2 style="margin-top:40px">Open in Telegram</h2><p>Please open PointPilot from inside Telegram.</p>');return}
+  tg.ready();tg.expand();document.documentElement.setAttribute("data-theme",tg.colorScheme==="dark"?"dark":"light");
+  if(consent())start()})();
+</script>
+</body>
+</html>
