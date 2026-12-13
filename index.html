@@ -3,75 +3,166 @@
 <head>
 <meta charset="utf-8">
 <title>PointPilot</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0D">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#eef1f8;--card:#fff;--c2:#f4f6fb;--tx:#10151f;--mu:#69728a;--bd:#e2e7f1;--ac:#3b82f6;--ac2:#7c5cff;--ok:#16a870;--wa:#e8930c}
-:root[data-theme="dark"]{--bg:#0a0e17;--card:#131a27;--c2:#192233;--tx:#edf1f9;--mu:#8f9ab2;--bd:#222c40}
+:root{--bg:#0A0A0D;--s1:#121217;--s2:#1A1A21;--line:rgba(255,255,255,.07);--tx:#F4EFE3;--mu:#9B968A;--g1:#F6E7B4;--g2:#E2BE63;--g3:#B8902B;--ok:#4FD1A1;--warn:#E3A857;--bad:#E5645A;--gold:linear-gradient(135deg,#F6E7B4 0%,#E2BE63 48%,#B8902B 100%);--serif:"Playfair Display",Georgia,"Times New Roman",serif;--sans:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;max-width:480px;margin:auto;padding:16px 16px 100px}
-svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:20px 0 10px}
-.bal{border-radius:22px;padding:20px;color:#fff;background:linear-gradient(135deg,#2563eb,#6d4aff 70%)}
-.amt{font-size:36px;font-weight:800;margin:2px 0}.amt i{font-style:normal;font-size:16px;opacity:.8}
-.prog{margin-top:14px}.prog div{height:7px;border-radius:7px;background:rgba(255,255,255,.25);overflow:hidden}.prog i{display:block;height:100%;background:#fff;width:0}
-.prog p{margin:6px 0 0;font-size:12.5px;opacity:.9;display:flex;justify-content:space-between}
-.li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px}
-.m{flex:1;min-width:0}.li b{display:block;font-size:14.5px}.li span{font-size:12.5px;color:var(--mu)}
-.btn{border:0;border-radius:12px;padding:10px 16px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font:inherit;font-weight:600;font-size:14px}
-.btn:disabled{background:var(--c2);color:var(--mu)}.btn.w{width:100%;padding:14px}.btn.g{background:var(--c2);color:var(--tx)}
-.pts{font-size:12.5px;font-weight:700;color:var(--ok)}
-.tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:10px;background:#e8930c22;color:var(--wa)}.tag.ok{background:#16a87022;color:var(--ok)}
-.rk{width:38px;height:38px;border-radius:12px;background:var(--c2);display:grid;place-items:center;font-weight:800;color:var(--mu)}
-input{width:100%;font:inherit;padding:13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);margin-top:8px}
-.mt{display:flex;gap:8px;margin:8px 0}.mt button{flex:1;padding:10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-weight:600}.mt button.on{border-color:var(--ac);background:var(--c2)}
-.note{font-size:12.5px;color:var(--mu);margin:10px 2px}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--tx);font:14.5px/1.5 var(--sans);max-width:480px;margin:auto;padding:max(14px,env(safe-area-inset-top)) 16px 120px;min-height:100vh;position:relative}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(520px 320px at 85% -5%,rgba(226,190,99,.14),transparent 70%),radial-gradient(420px 300px at -10% 45%,rgba(120,90,200,.10),transparent 70%)}
+header,main,.foot{position:relative;z-index:1}
+.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 16px}
+.brand{display:flex;align-items:center;gap:10px;font:700 13px var(--serif);letter-spacing:.22em}
+.mark{width:30px;height:30px;border-radius:10px;background:var(--gold);display:grid;place-items:center;color:#1A1405}.mark .i{width:16px;height:16px;stroke-width:2.2}
+.tier{font-size:11px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px;border-radius:20px;border:1px solid rgba(226,190,99,.4);color:var(--g1);background:rgba(226,190,99,.08)}
+.h{display:flex;align-items:center;gap:10px;margin:26px 2px 12px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--g2);font-weight:600}
+.h:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(226,190,99,.4),transparent)}
+.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.hero{padding:22px 20px;border-color:rgba(226,190,99,.32);background:radial-gradient(300px 160px at 90% 0%,rgba(246,231,180,.16),transparent 70%),linear-gradient(150deg,#1D1B15,#0E0E11 65%);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,185,.14)}
+.lab{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu)}
+.amt{font:700 46px/1.1 var(--serif);margin:8px 0 2px;display:flex;align-items:baseline;gap:8px}
+.amt #pts{background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.amt small{font:600 13px var(--sans);letter-spacing:.14em;color:var(--mu)}
+.sub{color:var(--mu);font-size:12.5px}
+.bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:4px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.tn{display:flex;justify-content:space-between;align-items:center;margin:18px 0 8px}.tn b{font:600 15px var(--serif);letter-spacing:.04em;color:var(--g1)}
+.row{display:flex;align-items:center;gap:12px}.row .m{flex:1;min-width:0}.row b{display:block;font-weight:600;font-size:14.5px}.row .s{color:var(--mu);font-size:12.5px}
+.ck{width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);display:grid;place-items:center;flex:none;color:#1A1405}.ck.on{background:var(--gold);border-color:transparent}.ck .i{width:14px;height:14px;stroke-width:3}
+.ring{position:relative;width:84px;height:84px;flex:none}.ring div{position:absolute;inset:0;display:grid;place-items:center;font:700 17px var(--serif);color:var(--g1)}
+.pips{display:flex;gap:6px;margin-top:14px}.pips i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.08)}.pips i.on{background:var(--gold)}
+.btn{border:0;border-radius:14px;padding:11px 18px;background:var(--gold);color:#1A1405;font:700 13.5px var(--sans);letter-spacing:.03em;box-shadow:0 6px 18px rgba(226,190,99,.22);transition:transform .15s}.btn:active{transform:scale(.97)}
+.btn:disabled{background:#23232b;color:#6d6a62;box-shadow:none}.btn.w{width:100%;padding:15px;font-size:14.5px}.btn.ghost{background:transparent;color:var(--g1);border:1px solid rgba(226,190,99,.4);box-shadow:none}
+.pill{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:5px 10px;border-radius:20px;background:rgba(227,168,87,.12);color:var(--warn);border:1px solid rgba(227,168,87,.25);white-space:nowrap}
+.pill.ok{background:rgba(79,209,161,.12);color:var(--ok);border-color:rgba(79,209,161,.3)}.pill.bad{background:rgba(229,100,90,.12);color:var(--bad);border-color:rgba(229,100,90,.3)}
+.pts{font:700 13px var(--serif);color:var(--g2);white-space:nowrap}
+input{width:100%;font:inherit;padding:14px;border-radius:14px;border:1px solid var(--line);background:#0E0E12;color:var(--tx);margin-top:10px}input:focus{outline:none;border-color:rgba(226,190,99,.6)}
+.seg{display:flex;gap:6px;padding:5px;border-radius:16px;background:#0E0E12;border:1px solid var(--line)}.seg button{flex:1;padding:10px;border-radius:12px;border:0;background:transparent;color:var(--mu);font:600 13px var(--sans)}.seg button.on{background:var(--gold);color:#1A1405}
+.chips{display:flex;gap:8px;margin:10px 0}.chips button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:#0E0E12;color:var(--g1);font:600 12.5px var(--sans)}
+.rk{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font:700 15px var(--serif);background:#0E0E12;border:1px solid var(--line);color:var(--mu);flex:none}
+.rk.r1{background:var(--gold);color:#1A1405;border:0}.rk.r2{background:linear-gradient(135deg,#F2F2F4,#9EA3AE);color:#14161A;border:0}.rk.r3{background:linear-gradient(135deg,#E9B58B,#A8642F);color:#1d1005;border:0}
+.stp{display:flex;align-items:center;gap:5px;margin-top:12px}.stp i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.14)}.stp i.on{background:var(--g2)}.stp i.ok{background:var(--ok)}.stp i.bad{background:var(--bad)}.stp b{flex:1;height:2px;background:rgba(255,255,255,.1)}.stp b.on{background:var(--g2)}
+.stl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mu);margin-top:5px}
+.note{font-size:12px;color:var(--mu);margin:10px 2px}
 .tab{display:none}.tab.on{display:block}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
-nav div{display:flex;max-width:480px;margin:auto}nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:11.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px}nav button.on{color:var(--ac)}
-#ov{position:fixed;inset:0;background:var(--bg);z-index:9;display:none;padding:24px;overflow:auto}#ov.on{display:block}
-#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#0b0f18;color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:90%;text-align:center}#toast.on{opacity:1}
-a{color:var(--ac)}
+.tab.on>*{animation:up .5s both}.tab.on>*:nth-child(2){animation-delay:.05s}.tab.on>*:nth-child(3){animation-delay:.1s}.tab.on>*:nth-child(4){animation-delay:.15s}.tab.on>*:nth-child(5){animation-delay:.2s}.tab.on>*:nth-child(n+6){animation-delay:.25s}
+@keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sk{position:relative;overflow:hidden;color:transparent!important;background:rgba(255,255,255,.07)!important;border-radius:10px;-webkit-text-fill-color:transparent}
+.sk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);animation:sh 1.3s infinite}@keyframes sh{to{transform:translateX(100%)}}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;padding:0 14px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
+nav div{pointer-events:auto;display:flex;width:100%;max-width:440px;padding:6px;border-radius:24px;background:rgba(20,20,26,.84);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+nav button{flex:1;background:none;border:0;color:var(--mu);font:600 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0;border-radius:18px}
+nav button.on{color:var(--g1);background:rgba(226,190,99,.1)}
+#ov{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;padding:34px 24px;overflow:auto}#ov.on{display:block}
+#ov h1{font:700 30px/1.2 var(--serif);margin:30px 0 12px;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,10px);background:#1d1c18;color:var(--g1);border:1px solid rgba(226,190,99,.35);padding:11px 18px;border-radius:14px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90%;text-align:center}#toast.on{opacity:1;transform:translate(-50%,0)}
+a{color:var(--g2)}.foot{text-align:center;font-size:11.5px;color:var(--mu);margin-top:26px}
+.ib{width:34px;height:34px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--g1);display:grid;place-items:center;padding:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.tile{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:16px;padding:12px}.tile span{display:block;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}.tile b{display:block;font:700 18px var(--serif);color:var(--g1);margin-top:6px}.tile i{font-style:normal;font-size:11px;color:var(--mu)}
+#splash{position:fixed;inset:0;z-index:50;background:radial-gradient(500px 360px at 50% 40%,rgba(226,190,99,.16),transparent 70%),#0A0A0D;display:grid;place-items:center;transition:opacity .6s,transform .6s}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.sp-in{text-align:center;padding:24px}
+.sp-logo{width:132px;height:132px;margin:0 auto 22px;border-radius:50%;padding:3px;background:var(--gold);box-shadow:0 0 60px rgba(226,190,99,.35);animation:pop .9s cubic-bezier(.2,1.3,.3,1) both}
+.sp-logo img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;background:#14122f}
+.sp-name{font:700 22px var(--serif);letter-spacing:.34em;padding-left:.34em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .8s .5s both}
+.sp-tag{margin-top:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mu);animation:up .8s .8s both}
+.sp-line{width:140px;height:2px;margin:30px auto 0;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}.sp-line i{display:block;height:100%;width:100%;background:var(--gold);transform:translateX(-100%);animation:ld 2s .2s ease-out forwards}
+@keyframes pop{from{opacity:0;transform:scale(.5) rotate(-12deg)}to{opacity:1;transform:none}}@keyframes ld{to{transform:none}}
+.usdrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.rate{background:rgba(226,190,99,.1);border:1px solid rgba(226,190,99,.5);color:var(--g1);border-radius:20px;padding:4px 12px;font:700 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 6px rgba(226,190,99,.25),inset 0 0 6px rgba(226,190,99,.08)}50%{box-shadow:0 0 20px rgba(226,190,99,.65),inset 0 0 10px rgba(226,190,99,.2)}}
+.btn.ghost:disabled{background:transparent;color:var(--mu);border-color:var(--line);opacity:.55}
+.sp-tag{font-size:10px;letter-spacing:.1em;white-space:nowrap}
+.pts{text-align:right;line-height:1.25}.pts small{display:block;font:500 10.5px var(--sans);color:var(--mu)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.d{border-radius:12px;padding:7px 0 6px;text-align:center;background:#0E0E12;border:1px solid var(--line);color:var(--mu);font-size:9.5px;letter-spacing:.06em}
+.d span{display:flex;justify-content:center;height:14px;align-items:center}.d .i{width:12px;height:12px;stroke-width:3}
+.d b{display:block;font:700 12px var(--serif);color:var(--tx);margin-top:3px}
+.d.done{background:var(--gold);border-color:transparent;color:#1A1405}.d.done b{color:#1A1405}
+.d.now{border-color:rgba(226,190,99,.85);box-shadow:0 0 14px rgba(226,190,99,.45);color:var(--g1)}.d.nxt{border-color:rgba(226,190,99,.4);color:var(--g1)}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.bg{border-radius:16px;padding:12px 4px 10px;text-align:center;background:#0E0E12;border:1px solid var(--line);color:var(--mu);opacity:.55}
+.bg .i{width:22px;height:22px}.bg span{display:block;font-size:9.5px;letter-spacing:.06em;margin-top:6px;line-height:1.2;text-transform:uppercase}
+.bg.on{opacity:1;color:#1A1405;background:var(--gold);border-color:transparent;box-shadow:0 6px 18px rgba(226,190,99,.25)}
 </style>
 </head>
 <body>
+<div class="glow"></div>
 <div id="ov"></div>
+<div id="splash"><div class="sp-in"><div class="sp-logo"><img src="logo.png" alt=""></div><div class="sp-name">POINTPILOT</div><div class="sp-tag">Verified tasks · Daily rewards · Live rankings</div><div class="sp-line"><i></i></div></div></div>
+<header class="top"><div class="brand"><span class="mark" id="mk"></span>POINTPILOT</div><div style="display:flex;gap:8px;align-items:center"><button class="ib" id="snd" onclick="togSnd()" aria-label="Sound"></button><div class="tier" id="tier">—</div></div></header>
 
+<main>
 <section class="tab on" id="t-home">
-  <div class="bal"><small>Total balance</small><div class="amt"><span id="pts">0</span> <i>pts</i></div><small>≈ $<span id="usd">0.00</span> · 1 pt = $0.0001</small>
-    <div class="prog"><div><i id="pb"></i></div><p><span id="pl"></span><span id="pn"></span></p></div></div>
-  <h2>Daily bonus</h2>
-  <div class="li"><div class="m"><b>Daily reward</b><span id="dsub"></span></div><button class="btn" id="dbtn" onclick="daily()">Claim</button></div>
-  <h2>Invite friends</h2>
-  <div class="li" style="display:block"><b id="fr">0 active friends</b><span>Earn points when a friend becomes active. Higher levels unlock more daily ads and bonuses.</span>
-    <input id="link" readonly><div class="mt"><button onclick="copyL()">Copy link</button><button onclick="shareL()">Share</button></div></div>
+  <div class="card hero">
+    <div class="lab">Available balance</div>
+    <div class="amt"><span id="pts" class="sk">00000</span><small>PTS</small></div>
+    <div class="usdrow"><span class="sub">≈ $<span id="usd">0.00</span></span><span class="rate" id="rate"></span></div>
+    <div class="tn"><b id="tname">Member</b><span class="sub" id="pl"></span></div>
+    <div class="bar"><i id="pb"></i></div>
+    <div class="sub" id="pn" style="margin-top:8px"></div>
+  </div>
+
+  <div class="h">Earnings overview</div><div class="tiles"><div class="tile"><span>Earned</span><b id="e1">0</b><i id="e1u"></i></div><div class="tile"><span>Next bonus</span><b id="e2">—</b><i>pts</i></div><div class="tile"><span>Per ad</span><b id="e3">—</b><i id="e3u"></i></div></div>
+  <div class="h">Path to payout</div>
+  <div class="card"><div class="row">
+    <div class="ring"><svg width="84" height="84" viewBox="0 0 84 84"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E7B4"/><stop offset="1" stop-color="#B8902B"/></linearGradient></defs><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle id="rg" cx="42" cy="42" r="34" fill="none" stroke="url(#gg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset 1s"/></svg><div id="rp">0%</div></div>
+    <div class="m"><b id="rt">Your first payout</b><span class="s" id="rs"></span><div style="margin-top:10px"><button class="btn ghost" id="rb" onclick="go('wallet')">Withdraw</button></div></div>
+  </div></div>
+
+  <div class="h">Today</div>
+  <div class="card">
+    <div class="row"><span class="ck" id="c1"></span><div class="m"><b>Daily bonus</b><span class="s" id="dsub"></span></div><button class="btn" id="dbtn" onclick="daily()">Claim</button></div>
+    <div class="days" id="pips"></div>
+  </div>
+  <div class="card"><div class="row"><span class="ck" id="c2"></span><div class="m"><b>Rewarded ads</b><span class="s" id="adsub"></span></div><button class="btn ghost" onclick="go('earn')">Open</button></div></div>
+  <div class="card"><div class="row"><span class="ck" id="c3"></span><div class="m"><b>Verified tasks</b><span class="s">Each one checked by our server</span></div><button class="btn ghost" onclick="go('earn')">View</button></div></div>
+
+  <div id="chan"></div>
+  <div class="h">Achievements</div><div class="badges" id="badges"></div>
+  <div class="h">Invite and elevate</div>
+  <div class="card">
+    <b id="fr">0 active friends</b><div class="sub">Rewards unlock as friends become active. Each tier raises your daily limits.</div>
+    <input id="link" readonly>
+    <div class="chips"><button onclick="copyL()">Copy link</button><button onclick="shareL()">Share</button></div>
+  </div>
   <div id="lvl"></div>
 </section>
 
 <section class="tab" id="t-earn">
-  <h2>Rewarded ads</h2><div id="adbox"></div>
-  <h2>Tasks</h2><div id="tasks"></div>
-  <p class="note">Each task is checked by our server. Rewards are released after a review period, and cancelled if you undo the task.</p>
+  <div class="h" style="margin-top:6px">Rewarded ads</div><div id="adbox"></div>
+  <div class="h">Tasks</div><div id="tasks"></div>
+  <p class="note">Rewards are released after a short review, and cancelled if a task is undone.</p>
 </section>
 
 <section class="tab" id="t-ranks">
-  <h2>Recent payouts</h2><div id="po"></div>
-  <h2>Top earners</h2><div id="lb"></div>
+  <div class="h" style="margin-top:6px">Recent payouts</div><div id="po"></div>
+  <div class="h">Top earners</div><div id="lb"></div>
   <p class="note">Only real data is shown. Names are masked for privacy.</p>
 </section>
 
 <section class="tab" id="t-wallet">
-  <div class="li"><div class="m"><span>Available to withdraw</span><b id="wb" style="font-size:22px"></b></div><span id="wu"></span></div>
-  <h2>Payout method</h2>
-  <div class="mt" id="meth"></div>
-  <input id="acct" placeholder="UPI ID">
-  <input id="amt" type="number" inputmode="numeric" placeholder="Amount in points">
-  <button class="btn w" style="margin-top:12px" onclick="wd()">Request withdrawal</button>
+  <div class="card hero" style="padding:18px 20px"><div class="lab">Available to withdraw</div><div class="amt" style="font-size:36px"><span id="wb" style="background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent">0</span></div><div class="sub" id="wu"></div></div>
+  <div class="h">Payout method</div>
+  <div class="seg" id="meth"></div>
+  <input id="acct" placeholder="Wallet address" autocomplete="off" spellcheck="false" autocapitalize="off">
+  <input id="amt" type="number" inputmode="numeric" placeholder="Amount in points" oninput="calc()">
+  <div class="chips" id="qa"></div>
+  <div class="sub" style="margin:0 2px 12px"><span id="fee"></span>You will receive ≈ $<b id="recv">0.00</b> USDT</div>
+  <div class="card" style="padding:12px 14px;border-color:rgba(227,168,87,.35)"><div class="sub" style="color:var(--warn)">Payouts are sent in USDT only. Choose the network that matches your wallet. Sending to the wrong network can lose your funds permanently.</div></div>
+  <button class="btn w" onclick="wd()">Request withdrawal</button>
   <p class="note" id="wnote"></p>
-  <h2>History</h2><div id="hist"></div>
+  <div class="h">History</div><div id="hist"></div>
 </section>
+</main>
 
-<p class="note" style="text-align:center">PointPilot is an independent app and is not affiliated with or endorsed by Telegram. Earnings are not guaranteed and depend on available tasks and ads.<br><a href="#" onclick="legal('terms');return false">Terms</a> · <a href="#" onclick="legal('privacy');return false">Privacy</a> · <a id="sup" href="#">Support</a></p>
+<p class="foot">PointPilot is an independent app and is not affiliated with or endorsed by Telegram. Earnings are not guaranteed and depend on available tasks and ads.<br><a href="#" onclick="legal('terms');return false">Terms</a> · <a href="#" onclick="legal('privacy');return false">Privacy</a> · <a id="sup" href="#">Support</a></p>
 
 <nav><div id="nav"></div></nav>
 <div id="toast"></div>
@@ -82,17 +173,36 @@ var CFG={
   API:"https://gmlaahpauwsveqhijdjv.supabase.co/functions/v1/api",
   BOT:"PointPilotHub_bot",
   SUPPORT:"devakaganhotery33@gmail.com",
-  ADS:false,                     // set true only after Monetag is connected
+  CHANNEL:"",                    // your channel username without @, for example PointPilotNews
+  ADS:false,                     // set true only after your ad network is connected
   RATE:10000                     // points per $1
 };
-var tg=window.Telegram&&Telegram.WebApp,S={me:null},method="UPI",MIN=10000;
+var tg=window.Telegram&&Telegram.WebApp,S={me:null},method="USDT-BEP20",MIN=10000,shown=0;
 var LV=[["Bronze",0,10,0,50],["Silver",3,15,10,60],["Gold",10,20,20,75],["Platinum",25,30,30,100]];
-var METH={UPI:"UPI ID",TON:"TON wallet address",Bank:"Account number + IFSC"};
+var METH={"USDT-BEP20":["USDT · BEP20","BEP20 wallet address (starts with 0x)"],"USDT-TRC20":["USDT · TRC20","TRC20 wallet address (starts with T)"]};
+function ic(p){return '<svg class="i" viewBox="0 0 24 24"><path d="'+p+'"/></svg>'}
+var IC={mark:"M12 3l2.600 5.600 6.100.7-4.500 4.200 1.200 6L12 16.600 6.600 19.500l1.200-6L3.300 9.300l6.100-.7z",check:"M5 12.500l4.500 4.500L19 7.500",flame:"M12 3c1 3.500 4.500 5 4.500 9a4.500 4.500 0 01-9 0c0-1.800.8-3 1.800-4C9.500 9.500 11 7 12 3z",users:"M9 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c.6-3.500 3.200-5.500 6.500-5.500s5.900 2 6.500 5.500M17 4.500a3.500 3.500 0 010 6.500M18.500 14.800c1.800.6 3 2.300 3.200 5.200",
+ home:"M3 11l9-8 9 8M5 10v10h14V10",earn:"M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M9.500 10c0-1 1-1.700 2.500-1.700s2.500.7 2.500 1.700-1 1.500-2.500 1.800-2.500.8-2.500 1.800 1 1.700 2.500 1.700 2.500-.7 2.500-1.700",
+ ranks:"M8 4h8v5a4 4 0 01-8 0zM8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8",wallet:"M3 7a2 2 0 012-2h13v4M3 7v10a2 2 0 002 2h15V9H5a2 2 0 01-2-2zM16.500 14h.01"};
 function $(i){return document.getElementById(i)}
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
 function fmt(n){return Number(n||0).toLocaleString()}
-function toast(m){var t=$("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},2400)}
-function today(){return new Date(Date.now()+19800000).toISOString().slice(0,10)}
+function sched(m){return m.daily_schedule&&m.daily_schedule.length===7?m.daily_schedule:[40,50,60,70,80,90,100]}
+function dayInfo(m){var cl=m.last_daily===ymd(0),y=m.last_daily===ymd(-1),s=m.streak||0,done,next;
+  if(cl){done=s;next=s>=7?1:s+1}else if(y){done=s>=7?0:s;next=s>=7?1:s+1}else{done=0;next=1}
+  return{cl:cl,done:done,next:next}}
+function drawBadges(m){var di=dayInfo(m),mn=m.min_withdraw||MIN,B=[["First step","check",m.total_earned>=1],["100 pts","earn",m.total_earned>=100],["1K club","earn",m.total_earned>=1000],["3-day streak","flame",di.done>=3],["Week streak","flame",di.done>=7],["Recruiter","users",m.friends_active>=1],["Silver tier","ranks",m.friends_active>=3],["Payout ready","wallet",m.total_earned>=mn]],seen=[];
+  try{seen=JSON.parse(localStorage.getItem("pp_bd")||"[]")}catch(e){}
+  var fresh=B.filter(function(b){return b[2]&&seen.indexOf(b[0])<0});
+  if(fresh.length){try{localStorage.setItem("pp_bd",JSON.stringify(seen.concat(fresh.map(function(b){return b[0]}))))}catch(e){}if(seen.length||fresh.length){setTimeout(function(){sfx("ok");toast("Badge unlocked: "+fresh[0][0])},900)}}
+  $("badges").innerHTML=B.map(function(b){return '<div class="bg'+(b[2]?' on':'')+'">'+ic(IC[b[1]])+'<span>'+b[0]+'</span></div>'}).join("")}
+function mlabel(x){return String(x||"").replace("USDT-","USDT · ")}
+function usd(p){var v=p/CFG.RATE;if(v>=1)return v.toFixed(2);var d=(v.toFixed(4).split(".")[1]||"").replace(/0+$/,"");while(d.length<2)d+="0";return "0."+d}
+function ymd(o){return new Date(Date.now()+19800000+o*864e5).toISOString().slice(0,10)}
+function hap(){try{tg.HapticFeedback.impactOccurred("light")}catch(e){}}
+function haptic(t){try{tg.HapticFeedback.notificationOccurred(t)}catch(e){}}
+function toast(m,bad){var t=$("toast");t.textContent=m;t.className="on";haptic(bad?"error":"success");if(bad)sfx("err");setTimeout(function(){t.className=""},2400)}
+function countTo(to){var from=shown,t0=performance.now();shown=to;function f(t){var p=Math.min(1,(t-t0)/700),e=1-Math.pow(1-p,3);$("pts").textContent=fmt(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
 async function call(action,x){
   try{var r=await fetch(CFG.API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({initData:tg.initData,action:action},x||{}))});return await r.json()}
   catch(e){return{error:"Network problem. Please try again."}}}
@@ -103,71 +213,113 @@ function ov(html){$("ov").innerHTML=html;$("ov").className="on"}
 function consent(){
   var ok=false;try{ok=localStorage.getItem("pp_ok")==="1"}catch(e){}
   if(ok)return true;
-  ov('<h1 style="margin-top:30px">Welcome to PointPilot</h1><p>Earn points by completing tasks and claiming daily rewards. Points can be withdrawn once you reach the minimum.</p><p class="note">Rewards are not guaranteed and may change. Fake accounts, bots or cheating lead to a permanent ban and loss of points.</p>'+
-  '<label style="display:flex;gap:10px;align-items:flex-start;margin:18px 0"><input type="checkbox" id="ck" style="width:22px;margin:2px 0 0" onchange="$(\'go\').disabled=!this.checked"><span>I am 18 or older, and I agree to the <a href="#" onclick="legal(\'terms\');return false">Terms</a> and <a href="#" onclick="legal(\'privacy\');return false">Privacy Policy</a>.</span></label>'+
+  ov('<div class="mark" style="width:46px;height:46px;border-radius:15px">'+ic(IC.mark).replace('class="i"','class="i" style="width:24px;height:24px;stroke-width:2.2"')+'</div><h1>Welcome to PointPilot</h1><p style="color:var(--mu)">Complete verified tasks and claim daily rewards. Points can be withdrawn once you reach the minimum.</p><p class="note">Rewards are not guaranteed and may change. Fake accounts, bots or cheating lead to a permanent ban and loss of points.</p>'+
+  '<label style="display:flex;gap:12px;align-items:flex-start;margin:22px 0"><input type="checkbox" id="ck" style="width:22px;height:22px;margin:2px 0 0;accent-color:#E2BE63" onchange="$(\'go\').disabled=!this.checked"><span>I am 18 or older, and I agree to the <a href="#" onclick="legal(\'terms\');return false">Terms</a> and <a href="#" onclick="legal(\'privacy\');return false">Privacy Policy</a>.</span></label>'+
   '<button class="btn w" id="go" disabled onclick="accept()">Continue</button>');
   return false}
 function accept(){try{localStorage.setItem("pp_ok","1")}catch(e){}$("ov").className="";start()}
 
-// ===== screens =====
-var TABS=[["home","Home","M3 11l9-8 9 8M5 10v10h14V10"],["earn","Earn","M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v10M9.500 10c0-1 1-1.700 2.500-1.700s2.500.7 2.500 1.700-1 1.500-2.500 1.800-2.500.8-2.500 1.800 1 1.700 2.500 1.700 2.500-.7 2.500-1.700"],["ranks","Ranks","M8 4h8v5a4 4 0 01-8 0zM8 6H4v1a3 3 0 003 3M16 6h4v1a3 3 0 01-3 3M12 13v4M8 20h8"],["wallet","Wallet","M3 7a2 2 0 012-2h13v4M3 7v10a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"]];
-$("nav").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]==="home"?"on":"")+'"><svg viewBox="0 0 24 24"><path d="'+t[2]+'"/></svg>'+t[1]+'</button>'}).join("");
-function go(t){document.querySelectorAll(".tab").forEach(function(e){e.className="tab"});$("t-"+t).className="tab on";document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.t===t?"on":""});window.scrollTo(0,0);
+// ===== navigation =====
+var TABS=[["home","Home"],["earn","Earn"],["ranks","Ranks"],["wallet","Wallet"]];
+$("mk").innerHTML=ic(IC.mark);
+$("nav").innerHTML=TABS.map(function(t){return '<button data-t="'+t[0]+'" class="'+(t[0]==="home"?"on":"")+'">'+ic(IC[t[0]])+t[1]+'</button>'}).join("");
+function go(t){hap();document.querySelectorAll(".tab").forEach(function(e){e.className="tab"});$("t-"+t).className="tab on";document.querySelectorAll("nav button").forEach(function(b){b.className=b.dataset.t===t?"on":""});window.scrollTo(0,0);
   if(t==="earn")loadTasks();if(t==="ranks")loadRanks();if(t==="wallet")loadHist()}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){go(b.dataset.t)}});
 
+// ===== home / wallet drawing =====
 function lv(){var f=S.me.friends_active,i=0;LV.forEach(function(l,k){if(f>=l[1])i=k});return i}
 function draw(){
   var m=S.me,i=lv(),L=LV[i],n=LV[i+1],uid=tg.initDataUnsafe&&tg.initDataUnsafe.user?tg.initDataUnsafe.user.id:"";
-  $("pts").textContent=fmt(m.points);$("usd").textContent=(m.points/CFG.RATE).toFixed(2);
+  MIN=m.min_withdraw||MIN;
+  $("pts").classList.remove("sk");countTo(m.points);$("usd").textContent=usd(m.points);$("rate").textContent="1 pt = $"+usd(1);
+  $("tier").textContent=L[0];
+  $("chan").innerHTML=CFG.CHANNEL?'<div class="card"><div class="row"><div class="m"><b>Official channel</b><span class="s">Payout news, new tasks and updates</span></div><button class="btn ghost" onclick="tg.openTelegramLink(\'https://t.me/'+CFG.CHANNEL+'\')">Join</button></div></div>':"";
+  drawBadges(m);
+  $("e1").textContent=fmt(m.total_earned);$("e1u").textContent="≈ $"+usd(m.total_earned);
+  var di=dayInfo(m);$("e2").textContent="+"+sched(m)[di.next-1];
+  $("e3").textContent=CFG.ADS?"+"+m.ad_reward:"Soon";$("e3u").textContent=CFG.ADS?"pts / view":"coming";
+  $("tname").textContent=L[0]+" Member";
   $("pb").style.width=(n?Math.min(100,(m.friends_active-L[1])/(n[1]-L[1])*100):100)+"%";
-  $("pl").textContent=L[0]+" · "+m.friends_active+" friends";$("pn").textContent=n?(n[1]-m.friends_active)+" more to "+n[0]:"Top level";
-  var cl=m.last_daily===today();$("dbtn").disabled=cl;$("dbtn").textContent=cl?"Claimed":"Claim";$("dsub").textContent="Streak: day "+(m.streak||0)+" of 7";
-  $("fr").textContent=m.friends_active+" active friends";$("link").value="https://t.me/"+CFG.BOT+"?startapp=ref"+uid;
-  $("lvl").innerHTML=LV.map(function(l,k){return '<div class="li"'+(k===i?' style="border-color:var(--ac)"':'')+'><div class="rk">'+(k+1)+'</div><div class="m"><b>'+l[0]+(k===i?' (you)':'')+'</b><span>'+(l[1]?l[1]+' friends':'Start')+' · '+l[2]+' ads/day · +'+l[3]+'% ad reward · '+l[4]+' pts per friend</span></div></div>'}).join("");
-  $("wb").textContent=fmt(m.points)+" pts";$("wu").textContent="≈ $"+(m.points/CFG.RATE).toFixed(2);MIN=m.min_withdraw||MIN;
-  $("wnote").textContent="Minimum withdrawal "+fmt(MIN)+" pts ($"+(MIN/CFG.RATE).toFixed(2)+"). New accounts can withdraw after 24 hours. Requests are reviewed by a person and usually paid within 24–72 hours.";
-  $("adbox").innerHTML=CFG.ADS?'<div class="li"><div class="m"><b>Watch a short ad</b><span>'+m.ads_today+' of '+m.ad_cap+' today</span></div><span class="pts">+'+m.ad_reward+'</span><button class="btn" '+(m.ads_today>=m.ad_cap?'disabled':'')+' onclick="ad()">Watch</button></div>':'<div class="li"><div class="m"><b>Rewarded ads</b><span>Coming soon</span></div></div>';
-  $("meth").innerHTML=Object.keys(METH).map(function(k){return '<button class="'+(k===method?'on':'')+'" onclick="setM(\''+k+'\')">'+k+'</button>'}).join("");$("acct").placeholder=METH[method]}
-function setM(k){method=k;draw()}
-async function load(){var r=await call("profile");if(r.error){ov('<h2 style="margin-top:40px">Something went wrong</h2><p>'+esc(r.error)+'</p><button class="btn w" onclick="location.reload()">Try again</button>');return}S.me=r.me;draw()}
-async function daily(){var r=await call("daily");if(r.error){toast(r.error);return}toast("+"+r.reward+" pts");load()}
-function copyL(){try{navigator.clipboard.writeText($("link").value).then(function(){toast("Link copied")},function(){toast("Press and hold the link to copy")})}catch(e){toast("Press and hold the link to copy")}}
-function shareL(){var u="https://t.me/share/url?url="+encodeURIComponent($("link").value)+"&text="+encodeURIComponent("Join me on PointPilot");tg.openTelegramLink(u)}
+  $("pl").textContent=m.friends_active+" friends";
+  var d=n?n[1]-m.friends_active:0;$("pn").textContent=n?d+" more friend"+(d>1?"s":"")+" to reach "+n[0]:"You hold the highest tier";
+  var pct=Math.min(1,m.points/MIN);$("rg").style.strokeDashoffset=String(213.6*(1-pct));$("rg").style.opacity=m.points>0?1:0;$("rp").textContent=Math.floor(pct*100)+"%";
+  $("rt").textContent=pct>=1?"Ready to withdraw":"Your first payout";
+  $("rs").textContent=pct>=1?"You have reached the minimum.":fmt(MIN-m.points)+" pts to go (minimum "+fmt(MIN)+")";
+  $("rb").disabled=pct<1;
+  var cl=m.last_daily===ymd(0);
+  $("c1").className="ck"+(cl?" on":"");$("c1").innerHTML=cl?ic(IC.check):"";
+  $("dbtn").disabled=cl;$("dbtn").textContent=cl?"Claimed":"Claim";$("dsub").textContent=(cl?"Tomorrow +":"Today +")+sched(m)[dayInfo(m).next-1]+" pts";
+  var di2=dayInfo(m),sc=sched(m),p="";for(var k=1;k<=7;k++){var c=k<=di2.done?"d done":(k===di2.next?(di2.cl?"d nxt":"d now"):"d");p+='<div class="'+c+'"><span>'+(k<=di2.done?ic(IC.check):"D"+k)+'</span><b>+'+sc[k-1]+'</b></div>'}$("pips").innerHTML=p;
+  var adsDone=CFG.ADS&&m.ads_today>=m.ad_cap;
+  $("c2").className="ck"+(adsDone?" on":"");$("c2").innerHTML=adsDone?ic(IC.check):"";
+  $("adsub").textContent=CFG.ADS?(m.ads_today+" of "+m.ad_cap+" watched today"):"Coming soon";
+  $("fr").textContent=m.friends_active+" active friend"+(m.friends_active===1?"":"s");$("link").value="https://t.me/"+CFG.BOT+"?startapp=ref"+uid;
+  $("lvl").innerHTML=LV.map(function(l,k){return '<div class="card" style="padding:13px 14px'+(k===i?';border-color:rgba(226,190,99,.5)':'')+'"><div class="row"><span class="rk'+(k<=i?' r1':'')+'">'+(k+1)+'</span><div class="m"><b>'+l[0]+(k===i?' · you':'')+'</b><span class="s">'+(l[1]?l[1]+' friends':'Starting tier')+' · '+l[2]+' ads/day · +'+l[3]+'% ad reward · '+l[4]+' pts per friend</span></div></div></div>'}).join("");
+  $("wb").textContent=fmt(m.points)+" pts";$("wu").textContent="≈ $"+usd(m.points);
+  $("meth").innerHTML=Object.keys(METH).map(function(k){return '<button class="'+(k===method?'on':'')+'" onclick="setM(\''+k+'\')">'+METH[k][0]+'</button>'}).join("");$("acct").placeholder=METH[method][1];calc();
+  $("qa").innerHTML='<button onclick="setA('+MIN+')">'+fmt(MIN)+'</button><button onclick="setA('+MIN*2+')">'+fmt(MIN*2)+'</button><button onclick="setA(0)">Max</button>';
+  $("wnote").textContent="Minimum withdrawal "+fmt(MIN)+" pts ($"+(MIN/CFG.RATE).toFixed(2)+")"+(m.min_next&&m.min_next>MIN?", then "+fmt(m.min_next)+" pts for later payouts":"")+". Paid in USDT on the network you choose; a network fee is deducted. New accounts can withdraw after 24 hours. Every request is reviewed by a person and usually paid within 24–72 hours.";
+  $("adbox").innerHTML=CFG.ADS?'<div class="card"><div class="row"><div class="m"><b>Watch a short ad</b><span class="s">'+m.ads_today+' of '+m.ad_cap+' today</span></div><span class="pts">+'+m.ad_reward+'<small>≈ $'+usd(m.ad_reward)+'</small></span><button class="btn" '+(m.ads_today>=m.ad_cap?'disabled':'')+' onclick="ad()">Watch</button></div></div>':'<div class="card"><div class="row"><div class="m"><b>Rewarded ads</b><span class="s">Coming soon</span></div><span class="pill">Soon</span></div></div>'}
+function setM(k){hap();method=k;draw()}
+function setA(n){$("amt").value=n||S.me.points;calc()}
+function calc(){var p=parseInt($("amt").value,10)||0,f=((S.me||{}).fees||{})[method]||0,net=Math.max(0,p/CFG.RATE-f);$("recv").textContent=net.toFixed(2);$("fee").textContent=f?"Network fee $"+f.toFixed(2)+" · ":""}
+async function load(){var r=await call("profile");if(r.error){ov('<h1>Something went wrong</h1><p style="color:var(--mu)">'+esc(r.error)+'</p><button class="btn w" onclick="location.reload()">Try again</button>');return}S.me=r.me;draw()}
+async function daily(){var r=await call("daily");if(r.error){toast(r.error,1);return}sfx("coin");toast("+"+r.reward+" pts added");load()}
+function copyL(){hap();try{navigator.clipboard.writeText($("link").value).then(function(){toast("Link copied")},function(){toast("Press and hold the link to copy")})}catch(e){toast("Press and hold the link to copy")}}
+function shareL(){hap();tg.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent($("link").value)+"&text="+encodeURIComponent("Join me on PointPilot"))}
 
-// ===== ads (works only after you connect Monetag and set ADS:true) =====
-function showAd(sec){
-  return new Promise(function(res){setTimeout(res,sec*1000)})}
-async function ad(){var a=await call("ad_start");if(a.error){toast(a.error);return}toast("Ad loading…");await showAd(a.seconds);
-  var r=await call("ad_claim",{event:a.event});if(r.error){toast(r.error);return}toast("+"+r.reward+" pts");load()}
+// ===== ads (needs your ad network and ADS:true) =====
+function showAd(sec){return new Promise(function(res){setTimeout(res,sec*1000)})} // REPLACE with the ad network call; it must resolve only after a real ad was shown
+async function ad(){var a=await call("ad_start");if(a.error){toast(a.error,1);return}toast("Ad loading…");await showAd(a.seconds);
+  var r=await call("ad_claim",{event:a.event});if(r.error){toast(r.error,1);return}toast("+"+r.reward+" pts added");load()}
 
 // ===== tasks =====
-async function loadTasks(){var r=await call("tasks");if(r.error){toast(r.error);return}var p={};(r.progress||[]).forEach(function(x){p[x.task_id]=x});
-  $("tasks").innerHTML=(r.tasks&&r.tasks.length)?r.tasks.map(function(t){var s=(p[t.id]||{}).status,b;
-    if(s==="done")b='<span class="tag ok">Done</span>';
-    else if(s==="pending")b='<span class="tag">Pending</span>';
-    else if(s==="locked"||s==="failed")b='<span class="tag">Closed</span>';
-    else if(s==="started")b='<button class="btn" onclick="tVer('+t.id+')">Verify</button>';
+async function loadTasks(){var r=await call("tasks");if(r.error){toast(r.error,1);return}var p={};(r.progress||[]).forEach(function(x){p[x.task_id]=x});
+  $("tasks").innerHTML=(r.tasks&&r.tasks.length)?r.tasks.map(function(t){var s=(p[t.id]||{}).status,b,sub="Checked by our server";
+    if(s==="done"){b='<span class="pill ok">Done</span>';sub="Completed"}
+    else if(s==="pending"){b='<span class="pill">Pending</span>';sub="Verified · reward after review"}
+    else if(s==="locked"||s==="failed"){b='<span class="pill bad">Closed</span>';sub="No longer available"}
+    else if(s==="started"){b='<button class="btn" onclick="tVer('+t.id+')">Verify</button>';sub="Finish the task, then tap Verify"}
     else b='<button class="btn" onclick="tStart('+t.id+',\''+esc(t.url||"")+'\')">Start</button>';
-    return '<div class="li"><div class="m"><b>'+esc(t.title)+'</b><span>'+(s==="pending"?'Verified. Reward after review':s==="started"?'Finish the task, then tap Verify':'Checked by our server')+'</span></div><span class="pts">+'+t.reward+'</span>'+b+'</div>'}).join(""):'<div class="li"><div class="m"><b>No tasks right now</b><span>Check back soon</span></div></div>'}
-async function tStart(id,url){if(url){if(url.indexOf("t.me")>-1)tg.openTelegramLink(url);else tg.openLink(url)}var r=await call("task_start",{task:id});if(r.error)toast(r.error);loadTasks()}
-async function tVer(id){toast("Checking…");var r=await call("task_verify",{task:id});toast(r.error||"Verified. Points arrive after review.");loadTasks()}
+    return '<div class="card"><div class="row"><div class="m"><b>'+esc(t.title)+'</b><span class="s">'+sub+'</span></div><span class="pts">+'+t.reward+'<small>≈ $'+usd(t.reward)+'</small></span>'+b+'</div></div>'}).join(""):'<div class="card"><b>No tasks right now</b><div class="sub">New tasks are added regularly. Check back soon.</div></div>'}
+async function tStart(id,url){hap();if(url){if(url.indexOf("t.me")>-1)tg.openTelegramLink(url);else tg.openLink(url)}var r=await call("task_start",{task:id});if(r.error)toast(r.error,1);loadTasks()}
+async function tVer(id){toast("Checking…");var r=await call("task_verify",{task:id});if(r.error)toast(r.error,1);else{sfx("ok");toast("Verified. Points arrive after review.")}loadTasks()}
 
 // ===== ranks, wallet =====
 async function loadRanks(){var a=await call("payouts"),b=await call("leaderboard");
-  $("po").innerHTML=(a.items&&a.items.length)?a.items.map(function(w){return '<div class="li"><div class="m"><b>'+esc(w.name)+' received $'+(w.points/CFG.RATE).toFixed(2)+'</b><span>'+esc(w.method)+' · '+new Date(w.at).toLocaleDateString()+'</span></div><span class="tag ok">Paid</span></div>'}).join(""):'<div class="li"><div class="m"><b>No payouts yet</b><span>Paid withdrawals will appear here</span></div></div>';
-  $("lb").innerHTML=(b.items&&b.items.length)?b.items.map(function(u,i){return '<div class="li"><div class="rk">'+(i+1)+'</div><div class="m"><b>'+esc(u.name)+'</b><span>'+fmt(u.points)+' pts earned</span></div></div>'}).join(""):'<div class="li"><div class="m"><b>No rankings yet</b><span>Be the first</span></div></div>'}
-async function loadHist(){var r=await call("my_withdrawals");$("hist").innerHTML=(r.items&&r.items.length)?r.items.map(function(h){return '<div class="li"><div class="m"><b>'+fmt(h.points)+' pts · '+esc(h.method)+'</b><span>'+new Date(h.created_at).toLocaleDateString()+'</span></div><span class="tag'+(h.status==="paid"?' ok':'')+'">'+esc(h.status)+'</span></div>'}).join(""):'<p class="note">No withdrawals yet.</p>'}
+  $("po").innerHTML=(a.items&&a.items.length)?a.items.map(function(w){return '<div class="card"><div class="row"><div class="m"><b>'+esc(w.name)+' received $'+usd(w.points)+'</b><span class="s">'+esc(mlabel(w.method))+' · '+new Date(w.at).toLocaleDateString()+'</span></div><span class="pill ok">Paid</span></div></div>'}).join(""):'<div class="card"><b>No payouts yet</b><div class="sub">Paid withdrawals will appear here.</div></div>';
+  $("lb").innerHTML=(b.items&&b.items.length)?b.items.map(function(u,i){return '<div class="card"><div class="row"><span class="rk '+(i<3?'r'+(i+1):'')+'">'+(i+1)+'</span><div class="m"><b>'+esc(u.name)+'</b><span class="s">'+fmt(u.points)+' pts earned</span></div></div></div>'}).join(""):'<div class="card"><b>No rankings yet</b><div class="sub">Be the first to earn.</div></div>'}
+function stp(s){var d,b;if(s==="paid"){d=["ok","ok","ok"];b=["on","on"]}else if(s==="rejected"){d=["ok","bad",""];b=["on",""]}else{d=["ok","on",""];b=["on",""]}
+  return '<div class="stp"><i class="'+d[0]+'"></i><b class="'+b[0]+'"></b><i class="'+d[1]+'"></i><b class="'+b[1]+'"></b><i class="'+d[2]+'"></i></div><div class="stl"><span>Requested</span><span>Review</span><span>'+(s==="rejected"?"Declined":"Paid")+'</span></div>'}
+async function loadHist(){var r=await call("my_withdrawals");$("hist").innerHTML=(r.items&&r.items.length)?r.items.map(function(h){return '<div class="card"><div class="row"><div class="m"><b>'+fmt(h.points)+' pts · '+esc(mlabel(h.method))+'</b><span class="s">'+new Date(h.created_at).toLocaleDateString()+' · ≈ $'+usd(h.points)+'</span></div><span class="pill'+(h.status==="paid"?' ok':h.status==="rejected"?' bad':'')+'">'+esc(h.status)+'</span></div>'+stp(h.status)+'</div>'}).join(""):'<div class="card"><b>No withdrawals yet</b><div class="sub">Your requests and their progress will appear here.</div></div>'}
 async function wd(){var p=parseInt($("amt").value,10),a=$("acct").value.trim();
-  if(!a){toast("Enter your payout details");return}if(!p||p<MIN){toast("Minimum is "+fmt(MIN)+" pts");return}
-  var r=await call("withdraw",{points:p,method:method,account:a});if(r.error){toast(r.error);return}$("amt").value="";toast("Request sent for review");load();loadHist()}
+  var fe=((S.me||{}).fees||{})[method]||0;if(p&&p/CFG.RATE<=fe){toast("Amount is below the network fee",1);return}
+  var okA=method==="USDT-BEP20"?/^0x[a-fA-F0-9]{40}$/.test(a):/^T[1-9A-HJ-NP-Za-km-z]{33}$/.test(a);if(!okA){toast("Check your wallet address and network",1);return}if(!p||p<MIN){toast("Minimum is "+fmt(MIN)+" pts",1);return}
+  var r=await call("withdraw",{points:p,method:method,account:a});if(r.error){toast(r.error,1);return}$("amt").value="";calc();sfx("ok");toast("Request sent for review");load();loadHist()}
 
+// ===== sound engine (generated in the phone, no files) =====
+var AC=null,snd=true,introDone=false;try{snd=localStorage.getItem("pp_snd")!=="0"}catch(e){}
+function ctx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended"){try{AC.resume()}catch(e){}}return AC}
+function tone(f,t0,d,type,vol,slide){var c=ctx();if(!c||!snd||c.state!=="running")return;var o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.06,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+0.03)}
+var SFX={tap:function(){tone(880,0,.06,"sine",.05,1320)},nav:function(){tone(660,0,.05,"triangle",.05);tone(990,.04,.07,"sine",.04)},ok:function(){tone(784,0,.12,"sine",.06);tone(1047,.09,.12,"sine",.06);tone(1319,.18,.22,"sine",.05)},coin:function(){tone(1568,0,.08,"square",.025);tone(2093,.07,.3,"sine",.06)},err:function(){tone(240,0,.2,"sawtooth",.04,150)},intro:function(){tone(392,0,.4,"sine",.05);tone(523,.14,.45,"sine",.05);tone(784,.3,.6,"sine",.06);tone(1047,.46,.9,"sine",.04)}};
+function sfx(n){try{SFX[n]()}catch(e){}}
+function tryIntro(){var c=ctx();if(c&&c.state==="running"&&!introDone&&snd){introDone=true;sfx("intro")}}
+function sndIcon(){$("snd").innerHTML=snd?'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/></svg>':'<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>'}
+function togSnd(){snd=!snd;try{localStorage.setItem("pp_snd",snd?"1":"0")}catch(e){}sndIcon();if(snd)sfx("ok")}
+
+// ===== start-up: splash, then app =====
+var splashT0=Date.now();
+function endSplash(cb){setTimeout(function(){$("splash").className="out";setTimeout(function(){$("splash").style.display="none"},650);if(cb)cb()},Math.max(0,2400-(Date.now()-splashT0)))}
 function start(){load()}
 (function(){
-  $("sup").href="mailto:"+CFG.SUPPORT;
-  if(!tg||!tg.initData){ov('<h2 style="margin-top:40px">Open in Telegram</h2><p>Please open PointPilot from inside Telegram.</p>');return}
-  tg.ready();tg.expand();document.documentElement.setAttribute("data-theme",tg.colorScheme==="dark"?"dark":"light");
-  if(consent())start()})();
+  $("sup").href="mailto:"+CFG.SUPPORT;sndIcon();
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&!b.disabled)sfx(b.closest("nav")?"nav":"tap")},true);
+  document.addEventListener("pointerdown",function(){ctx();if($("splash").style.display!=="none")tryIntro()});
+  tryIntro();
+  if(!tg||!tg.initData){endSplash(function(){ov('<h1>Open in Telegram</h1><p style="color:var(--mu)">Please open PointPilot from inside Telegram.</p>')});return}
+  tg.ready();tg.expand();try{tg.setHeaderColor("#0A0A0D");tg.setBackgroundColor("#0A0A0D")}catch(e){}
+  endSplash(function(){if(consent())start()})})();
 </script>
 </body>
 </html>
