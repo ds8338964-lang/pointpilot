@@ -36,18 +36,21 @@ input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px 
 <div id="toast"></div>
 
 <script>
-var API="https://gmlaahpauwsveqhijdjv.supabase.co/functions/v1/admin",RATE=10000;
+var BASE="https://gmlaahpauwsveqhijdjv.supabase.co/functions/v1/",NAMES=["admin","smooth-processor","super-worker"],FN="",RATE=10000;
 var FEES={"USDT-BEP20":0.2,"USDT-TRC20":1.0}; // keep the same as the FEES line in your api function
 var KEY="",tab="over",wfilter="pending";
-try{KEY=sessionStorage.getItem("pp_ak")||""}catch(e){}
+try{KEY=sessionStorage.getItem("pp_ak")||"";FN=sessionStorage.getItem("pp_fn")||""}catch(e){}
 function $(i){return document.getElementById(i)}
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
 function fmt(n){return Number(n||0).toLocaleString()}
 function usd(p){return (p/RATE).toFixed(p/RATE<1?4:2).replace(/(\.\d*?[1-9])0+$/,"$1").replace(/\.0+$/,"")}
 function toast(m){var t=$("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},2600)}
+async function post(fn,a,x){var r=await fetch(BASE+fn,{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":KEY},body:JSON.stringify(Object.assign({action:a},x||{}))});var t=await r.text(),j=null;try{j=JSON.parse(t)}catch(e){}return{status:r.status,json:j}}
+async function findFn(){for(var i=0;i<NAMES.length;i++){try{var r=await post(NAMES[i],"stats");if(r.json&&(r.json.error==="Wrong key"||r.json.ok)){FN=NAMES[i];try{sessionStorage.setItem("pp_fn",FN)}catch(e){}return true}}catch(e){}}return false}
 async function call(a,x){
-  try{var r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":KEY},body:JSON.stringify(Object.assign({action:a},x||{}))});
-    var j=await r.json();if(r.status===401){logout();$("lerr").textContent="Wrong key";return{error:"Wrong key"}}return j}
+  try{if(!FN&&!(await findFn()))return{error:"Admin function not found in Supabase"};
+    var r=await post(FN,a,x);if(!r.json){FN="";try{sessionStorage.removeItem("pp_fn")}catch(e){}return{error:"Admin function not found in Supabase"}}
+    if(r.status===401){logout();$("lerr").textContent="Wrong key";return{error:"Wrong key"}}return r.json}
   catch(e){return{error:"Network error"}}}
 function doLogin(){KEY=$("k").value.trim();$("lerr").textContent="";call("stats").then(function(r){if(r.error){$("lerr").textContent=r.error;return}try{sessionStorage.setItem("pp_ak",KEY)}catch(e){}$("k").value="";openApp()})}
 function logout(){KEY="";try{sessionStorage.removeItem("pp_ak")}catch(e){}$("login").style.display="block";$("app").style.display="none"}
