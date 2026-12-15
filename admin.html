@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>PointPilot Admin</title>
+<style>
+:root{--bg:#0A0A0D;--s1:#121217;--s2:#1A1A21;--line:rgba(255,255,255,.08);--tx:#F4EFE3;--mu:#9B968A;--g1:#F6E7B4;--g2:#E2BE63;--ok:#4FD1A1;--warn:#E3A857;--bad:#E5645A;--gold:linear-gradient(135deg,#F6E7B4,#E2BE63 48%,#B8902B)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:auto;padding:14px 14px 60px}
+h1{font-size:18px;margin:6px 0 2px;letter-spacing:.06em}h2{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--g2);margin:20px 2px 10px}
+.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card.high{border-color:rgba(229,100,90,.55)}.card.rev{border-color:rgba(227,168,87,.5)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}.mu{color:var(--mu);font-size:12.5px}
+input,select{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0E0E12;color:var(--tx);margin-top:8px}
+.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--gold);color:#1A1405;font:700 13px sans-serif}.btn.g{background:#23232b;color:var(--tx)}.btn.r{background:rgba(229,100,90,.15);color:var(--bad);border:1px solid rgba(229,100,90,.4)}.btn.s{padding:7px 10px;font-size:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0}.tabs button{flex:none;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:#0E0E12;color:var(--mu);font:600 13px sans-serif}.tabs button.on{background:var(--gold);color:#1A1405;border:0}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px}.tile span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}.tile b{display:block;font-size:22px;margin-top:4px;color:var(--g1)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:4px 9px;border-radius:12px;margin:3px 4px 0 0}.pill.bad{background:rgba(229,100,90,.15);color:var(--bad)}.pill.warn{background:rgba(227,168,87,.15);color:var(--warn)}.pill.ok{background:rgba(79,209,161,.15);color:var(--ok)}
+.addr{font-family:monospace;font-size:12.5px;word-break:break-all;background:#0E0E12;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1c18;color:var(--g1);border:1px solid rgba(226,190,99,.4);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;max-width:90%}#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="login">
+  <h1>POINTPILOT ADMIN</h1><div class="mu">Private page. Enter your admin key.</div>
+  <input id="k" type="password" placeholder="Admin key" autocomplete="off">
+  <p><button class="btn" onclick="doLogin()">Open</button> <span id="lerr" class="mu" style="color:var(--bad)"></span></p>
+</div>
+
+<div id="app" style="display:none">
+  <div class="row"><h1 class="sp">POINTPILOT ADMIN</h1><button class="btn g s" onclick="logout()">Lock</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div id="main"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+var API="https://gmlaahpauwsveqhijdjv.supabase.co/functions/v1/admin",RATE=10000;
+var FEES={"USDT-BEP20":0.2,"USDT-TRC20":1.0}; // keep the same as the FEES line in your api function
+var KEY="",tab="over",wfilter="pending";
+try{KEY=sessionStorage.getItem("pp_ak")||""}catch(e){}
+function $(i){return document.getElementById(i)}
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
+function fmt(n){return Number(n||0).toLocaleString()}
+function usd(p){return (p/RATE).toFixed(p/RATE<1?4:2).replace(/(\.\d*?[1-9])0+$/,"$1").replace(/\.0+$/,"")}
+function toast(m){var t=$("toast");t.textContent=m;t.className="on";setTimeout(function(){t.className=""},2600)}
+async function call(a,x){
+  try{var r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","x-admin-key":KEY},body:JSON.stringify(Object.assign({action:a},x||{}))});
+    var j=await r.json();if(r.status===401){logout();$("lerr").textContent="Wrong key";return{error:"Wrong key"}}return j}
+  catch(e){return{error:"Network error"}}}
+function doLogin(){KEY=$("k").value.trim();$("lerr").textContent="";call("stats").then(function(r){if(r.error){$("lerr").textContent=r.error;return}try{sessionStorage.setItem("pp_ak",KEY)}catch(e){}$("k").value="";openApp()})}
+function logout(){KEY="";try{sessionStorage.removeItem("pp_ak")}catch(e){}$("login").style.display="block";$("app").style.display="none"}
+var TABS=[["over","Overview"],["wd","Withdrawals"],["users","Users"],["tasks","Tasks"],["log","Log"]];
+function openApp(){$("login").style.display="none";$("app").style.display="block";go("over")}
+function go(t){tab=t;$("tabs").innerHTML=TABS.map(function(x){return '<button class="'+(x[0]===t?'on':'')+'" onclick="go(\''+x[0]+'\')">'+x[1]+'</button>'}).join("");
+  ({over:vOver,wd:vWd,users:vUsers,tasks:vTasks,log:vLog})[t]()}
+
+async function vOver(){var r=await call("stats");if(r.error){toast(r.error);return}var s=r.stats;
+  function T(l,v){return '<div class="tile"><span>'+l+'</span><b>'+v+'</b></div>'}
+  $("main").innerHTML='<div class="tiles">'+T("Users",fmt(s.users))+T("New (24h)",fmt(s.new24))+T("Active (2 days)",fmt(s.active2d))+T("Banned",fmt(s.banned))+
+   T("Points owed","$"+usd(s.points_owed))+T("Pending payouts",s.pending_n+" · $"+usd(s.pending_pts))+T("Paid so far",s.paid_n+" · $"+usd(s.paid_pts))+T("Tasks in review",fmt(s.tasks_pending))+'</div>'+
+   '<p class="mu">Points owed is what all active users could still withdraw. Keep your USDT wallet above the pending amount.</p>'}
+
+function flags(w){var f=[],age=(Date.now()-new Date(w.user_created))/864e5;
+  if(w.banned)f.push(["bad","User is banned"]);
+  if(w.same_wallet>1)f.push(["bad","Wallet used by "+w.same_wallet+" accounts"]);
+  if(Number(w.ledger_sum)!==Number(w.balance_now))f.push(["bad","Balance mismatch ("+w.ledger_sum+" vs "+w.balance_now+")"]);
+  if(w.refs_2d>=5)f.push(["warn",w.refs_2d+" referrals in 2 days"]);
+  if(age<3)f.push(["warn","New account ("+age.toFixed(1)+" days)"]);
+  if(age>0&&w.total_earned/Math.max(age,1)>1500)f.push(["warn","Earns very fast ("+fmt(Math.round(w.total_earned/Math.max(age,1)))+" pts/day)"]);
+  return f}
+async function vWd(){var r=await call("withdrawals",{status:wfilter});if(r.error){toast(r.error);return}
+  var chips=["pending","paid","rejected","all"].map(function(s){return '<button class="btn s '+(s===wfilter?'':'g')+'" onclick="wfilter=\''+s+'\';vWd()">'+s+'</button>'}).join(" ");
+  var items=r.items||[];
+  $("main").innerHTML='<div class="row" style="margin-bottom:12px">'+chips+'</div>'+(items.length?items.map(wCard).join(""):'<div class="card mu">Nothing here.</div>')}
+function wCard(w){var f=flags(w),lvl=f.some(function(x){return x[0]==="bad"})?"high":(f.length?"rev":""),fee=FEES[w.method]||0,net=Math.max(0,w.points/RATE-fee),who=(w.username?"@"+w.username:(w.first_name||"user"));
+  var pills=f.length?f.map(function(x){return '<span class="pill '+x[0]+'">'+esc(x[1])+'</span>'}).join(""):'<span class="pill ok">No warnings</span>';
+  var act="";
+  if(w.status==="pending")act='<input id="tx'+w.id+'" placeholder="Transaction hash (TXID) after you send"><div class="row" style="margin-top:10px"><button class="btn s" onclick="pay('+w.id+')">Mark paid</button><button class="btn g s" onclick="rej('+w.id+',true)">Reject + refund</button><button class="btn r s" onclick="rej('+w.id+',false)">Reject, no refund</button><button class="btn r s" onclick="banU('+w.tg_id+',true)">Ban user</button></div>';
+  else act='<div class="mu" style="margin-top:8px">Status: <b>'+esc(w.status)+'</b>'+(w.txid?' · TX '+esc(w.txid):'')+(w.note?' · '+esc(w.note):'')+'</div>';
+  return '<div class="card '+lvl+'"><div class="row"><b class="sp">#'+w.id+' · '+esc(who)+'</b><span class="mu">'+new Date(w.created_at).toLocaleString()+'</span></div>'+
+   '<div class="mu">ID '+w.tg_id+' · joined '+new Date(w.user_created).toLocaleDateString()+' · earned '+fmt(w.total_earned)+' pts · friends '+w.friends_active+'</div>'+
+   '<div style="margin-top:8px"><b>'+fmt(w.points)+' pts = $'+usd(w.points)+'</b> · send ≈ <b>$'+net.toFixed(2)+'</b> USDT <span class="mu">(after $'+fee.toFixed(2)+' fee)</span> on <b>'+esc(w.method.replace("USDT-",""))+'</b></div>'+
+   '<div class="addr" id="ad'+w.id+'">'+esc(w.account)+'</div><div class="row" style="margin-top:8px"><button class="btn g s" onclick="cp(\''+esc(w.account)+'\')">Copy address</button><button class="btn g s" onclick="cp(\''+net.toFixed(2)+'\')">Copy amount</button></div>'+
+   '<div style="margin-top:6px">'+pills+'</div>'+act+'</div>'}
+function cp(t){try{navigator.clipboard.writeText(t).then(function(){toast("Copied")},function(){toast("Press and hold to copy")})}catch(e){toast("Press and hold to copy")}}
+async function pay(id){var tx=($("tx"+id).value||"").trim();if(!tx&&!confirm("Mark as paid without a transaction hash?"))return;
+  var r=await call("pay",{id:id,txid:tx});toast(r.error||"Marked as paid");vWd()}
+async function rej(id,refund){if(!confirm(refund?"Reject and give the points back to the user?":"Reject WITHOUT refund? Use this for cheating."))return;
+  var r=await call("reject",{id:id,refund:refund,note:refund?"rejected, points refunded":"rejected for fair-use violation"});toast(r.error||"Rejected");vWd()}
+async function banU(tg,b){if(!confirm((b?"Ban":"Unban")+" user "+tg+"? "+(b?"Their pending payouts will be rejected.":"")))return;
+  var r=await call("ban",{tg_id:tg,ban:b});toast(r.error||(b?"User banned":"User unbanned"));if(tab==="wd")vWd();else vUsers()}
+
+var uq="";
+async function vUsers(){var r=await call("users",{q:uq});if(r.error){toast(r.error);return}
+  $("main").innerHTML='<div class="row"><input id="uq" class="sp" placeholder="Search ID, @username or name" value="'+esc(uq)+'"><button class="btn" style="margin-top:8px" onclick="uq=$(\'uq\').value;vUsers()">Search</button></div><div style="margin-top:12px">'+
+   ((r.items||[]).length?r.items.map(function(u){var bad=Number(u.ledger_sum)!==Number(u.points);
+    return '<div class="card '+(u.banned||bad?'high':'')+'"><div class="row"><b class="sp">'+esc(u.username?"@"+u.username:(u.first_name||"user"))+'</b><span class="mu">ID '+u.tg_id+'</span></div>'+
+     '<div class="mu">Balance '+fmt(u.points)+' pts · earned '+fmt(u.total_earned)+' · streak '+u.streak+' · friends '+u.friends_active+' · joined '+new Date(u.created_at).toLocaleDateString()+(u.referred_by?' · by '+u.referred_by:'')+'</div>'+
+     (u.banned?'<span class="pill bad">Banned</span>':'')+(bad?'<span class="pill bad">Balance mismatch ('+u.ledger_sum+' vs '+u.points+')</span>':'')+
+     '<div class="row" style="margin-top:8px"><button class="btn g s" onclick="led('+u.tg_id+')">Ledger</button><button class="btn '+(u.banned?'':'r')+' s" onclick="banU('+u.tg_id+','+(!u.banned)+')">'+(u.banned?'Unban':'Ban')+'</button></div><div id="l'+u.tg_id+'"></div></div>'}).join(""):'<div class="card mu">No users found.</div>')+'</div>'}
+async function led(tg){var r=await call("ledger",{tg_id:tg});if(r.error){toast(r.error);return}
+  $("l"+tg).innerHTML='<div class="mu" style="margin-top:8px">'+((r.items||[]).map(function(l){return (l.delta>0?"+":"")+l.delta+' · '+esc(l.reason)+' · '+new Date(l.created_at).toLocaleString()}).join("<br>")||"No entries")+'</div>'}
+
+async function vTasks(){var r=await call("tasks");if(r.error){toast(r.error);return}
+  $("main").innerHTML='<div class="card"><b>Add a channel task</b><div class="mu">Add your bot as an admin of the channel first, so it can check joins.</div>'+
+   '<input id="tt" placeholder="Title, for example Join our channel"><input id="tc" placeholder="Channel, for example @mychannel"><input id="tr" type="number" placeholder="Reward in points"><input id="tu" placeholder="Link (optional)">'+
+   '<p><button class="btn" onclick="addT()">Add task</button></p></div><h2>Tasks</h2>'+
+   ((r.items||[]).map(function(t){return '<div class="card"><div class="row"><b class="sp">'+esc(t.title)+'</b><span class="pill '+(t.active?'ok':'warn')+'">'+(t.active?'Active':'Off')+'</span></div><div class="mu">'+esc(t.chat_id||"")+' · +'+t.reward+' pts · $'+usd(t.reward)+'</div><p><button class="btn g s" onclick="togT('+t.id+','+(!t.active)+')">'+(t.active?'Turn off':'Turn on')+'</button></p></div>'}).join("")||'<div class="card mu">No tasks yet.</div>')}
+async function addT(){var r=await call("task_add",{title:$("tt").value,chat_id:$("tc").value,reward:$("tr").value,url:$("tu").value});toast(r.error||"Task added");if(!r.error)vTasks()}
+async function togT(id,a){var r=await call("task_toggle",{id:id,active:a});toast(r.error||"Saved");vTasks()}
+async function vLog(){var r=await call("log");if(r.error){toast(r.error);return}
+  $("main").innerHTML=((r.items||[]).map(function(l){return '<div class="card"><b>'+esc(l.action)+'</b> <span class="mu">'+new Date(l.created_at).toLocaleString()+'</span><div class="mu">'+esc(l.detail)+'</div></div>'}).join("")||'<div class="card mu">Nothing logged yet.</div>')}
+
+if(KEY){call("stats").then(function(r){if(!r.error)openApp()})}
+</script>
+</body>
+</html>
